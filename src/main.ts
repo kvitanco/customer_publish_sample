@@ -91,7 +91,9 @@ function render() {
         <span class="hero__eyebrow">Kvitanco Receipt</span>
         <h1 class="hero__title">領収書発行申請フォーム</h1>
         <p class="hero__subtitle">
-          利用約款への同意から申請内容の入力、確認、送信、完了通知までをワンページで完結します。
+          ${ENV.DEMO_MODE
+            ? '公開デモです。入力内容は送信されず、領収書の発行やメールの配信は行われません。'
+            : '利用約款への同意から申請内容の入力、確認、送信、完了通知までをワンページで完結します。'}
         </p>
         <span class="tax-pill">${TAX_LABELS[ENV.TAX_MODE]} / 税率 ${ENV.TAX_RATE}%</span>
       </header>
@@ -170,19 +172,21 @@ function renderStep(step: Step, computed: CalculatedAmounts): string {
   return `
     <section class="card thankyou">
       <div class="thankyou__badge">✓</div>
-      <h2 class="thankyou__title">領収書発行申請が完了しました</h2>
+      <h2 class="thankyou__title">${ENV.DEMO_MODE ? 'デモの操作が完了しました' : '領収書発行申請が完了しました'}</h2>
       <p class="thankyou__notes">
-        ご入力内容を受付し、確認メールを${state.submissionSummary?.email ?? 'ご登録のメールアドレス'}宛に送信しました。ウィンドウを閉じて手続きを終了してください。
+        ${ENV.DEMO_MODE
+          ? '申請内容の入力から確認までを体験できました。'
+          : `ご入力内容を受付し、確認メールを${escapeHtml(state.submissionSummary?.email ?? 'ご登録のメールアドレス')}宛に送信しました。ウィンドウを閉じて手続きを終了してください。`}
       </p>
       ${state.submissionSummary ? `
         <div class="summary-panel">
-          <div class="summary-panel__row"><span>受付番号</span><span>${state.submissionSummary.reference ?? 'ー'}</span></div>
+          ${ENV.DEMO_MODE ? '' : `<div class="summary-panel__row"><span>受付番号</span><span>${escapeHtml(state.submissionSummary.reference ?? 'ー')}</span></div>`}
           <div class="summary-panel__row"><span>合計金額</span><span>${formatCurrency(state.submissionSummary.total)}</span></div>
           <div class="summary-panel__row"><span>取引日時</span><span>${formatDateDisplay(state.submissionSummary.transactionDateTime)}</span></div>
         </div>
       ` : ''}
       <div class="actions" style="justify-content:center;">
-        <button id="start-new" class="button button-primary">新しい予約を作成</button>
+        <button id="start-new" class="button button-primary">${ENV.DEMO_MODE ? 'もう一度試す' : '新しい予約を作成'}</button>
       </div>
     </section>
   `
@@ -207,7 +211,7 @@ function renderConfirmModal(computed: CalculatedAmounts): string {
         </div>
         <div class="actions">
           <button id="cancel-confirm" class="button button-secondary" ${state.loading ? 'disabled' : ''}>修正する</button>
-          <button id="confirm-submit" class="button button-primary" ${state.loading ? 'disabled' : ''}>${state.loading ? '送信中…' : '送信する'}</button>
+          <button id="confirm-submit" class="button button-primary" ${state.loading ? 'disabled' : ''}>${ENV.DEMO_MODE ? 'デモを完了する' : state.loading ? '送信中…' : '送信する'}</button>
         </div>
       </div>
     </div>
@@ -339,25 +343,29 @@ async function submitReservation() {
 
   try {
     const payload = buildPayload(state.form)
-    const response = await fetch(ENV.API_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': ENV.API_KEY,
-      },
-      body: JSON.stringify(payload),
-    })
+    let reference: string | undefined
+    if (!ENV.DEMO_MODE) {
+      const response = await fetch(ENV.API_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': ENV.API_KEY,
+        },
+        body: JSON.stringify(payload),
+      })
 
-    const body = await safeJson(response)
-
-    if (!response.ok) {
-      throw new Error(body?.message || 'APIリクエストに失敗しました。')
+      const body = await safeJson(response)
+      if (!response.ok) {
+        throw new Error(body?.message || 'APIリクエストに失敗しました。')
+      }
+      const id = body?.id ?? body?.reference ?? body?.requestId
+      reference = id == null ? undefined : String(id)
     }
 
     const computed = calculateAmounts(Number(state.form.total))
 
     state.submissionSummary = {
-      reference: body?.id ?? body?.reference ?? body?.requestId,
+      reference,
       total: computed.total,
       email: state.form.email,
       transactionDateTime: payload.datetime,

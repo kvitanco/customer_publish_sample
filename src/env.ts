@@ -19,12 +19,13 @@ const parseTaxRate = (value?: string): number => {
  * リポジトリにはコミットしないようにしてください。
  */
 export const ENV = {
+  DEMO_MODE: import.meta.env.VITE_DEMO_MODE === 'true',
   /** 領収証予約APIのエンドポイントURL。 */
   API_ENDPOINT:
     import.meta.env.VITE_API_ENDPOINT || (import.meta.env.DEV ? DEFAULT_DEV_ENDPOINT : DEFAULT_API_ENDPOINT),
   /** Kvitancoで発行された店舗ID。 */
   SHOP_ID: import.meta.env.VITE_SHOP_ID || 'your-shop-id',
-  /** APIキー。GitHub Pages公開時はGitHub Secretsなどでビルド時に注入してください。 */
+  /** 実発行用のAPIキー。Viteでビルドするとブラウザーから参照できます。 */
   API_KEY: import.meta.env.VITE_API_KEY || 'your-api-key',
   /** 金額を小計/税額に分解するモード（内税/外税/非課税）。 */
   TAX_MODE: parseTaxMode(import.meta.env.VITE_TAX_MODE),
