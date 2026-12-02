@@ -9,29 +9,14 @@
 3. 左サイドバーの **Pages** を選択
 4. **Source** セクションで **GitHub Actions** を選択
 
-## 必要なGitHub Secrets
+## 公開デモの設定
 
-以下のSecretsをGitHubリポジトリに設定する必要があります：
-
-### アプリケーション環境変数
-- `VITE_API_ENDPOINT`: APIエンドポイントURL
-- `VITE_SHOP_ID`: ショップID（loginのメールアドレス）
-- `VITE_API_KEY`: APIキー
-- `VITE_TAX_MODE`: 税額モード（`inclusive` | `exclusive` | `none`）
-- `VITE_TAX_RATE`: 税率（例: `10`）
-
-## GitHub Secretsの設定方法
-
-1. GitHubリポジトリのページにアクセス
-2. **Settings** タブをクリック
-3. 左サイドバーの **Secrets and variables** → **Actions** を選択
-4. **New repository secret** ボタンをクリック
-5. 上記の各Secretを1つずつ追加
+ワークフローは `VITE_DEMO_MODE=true` を指定してビルドします。入力から確認、完了までブラウザー内で処理します。API キーや店舗 ID は不要です。
 
 ## デプロイの実行
 
 ### 自動デプロイ
-- `main` ブランチへのpush時に自動的に実行されます
+- `master` ブランチへの push 時に自動的に実行されます
 
 ### 手動デプロイ
 1. GitHubリポジトリの **Actions** タブにアクセス
@@ -43,7 +28,7 @@
 デプロイ後、以下のURLでアクセスできます：
 - `https://<username>.github.io/<repository-name>/`
 
-例: `https://kvitanco05.github.io/customer_publish_sample/`
+公開デモは `https://kvitanco.github.io/customer_publish_sample/` で利用できます。
 
 URLは、GitHub Actions の実行結果やSettings > Pagesから確認できます。
 

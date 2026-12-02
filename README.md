@@ -1,11 +1,10 @@
 # WEB領収証発行予約システム
 
 ## デモ
-サンプルアプリケーションは以下のURLで確認できます：
-**https://deruta1992.github.io/customer_publish_sample/**
+[公開デモ](https://kvitanco.github.io/customer_publish_sample/)で、利用約款への同意から入力、確認、完了まで試せます。デモの入力内容はブラウザー内で処理し、領収証の発行やメール送信は行いません。
 
 ## 利用について
-このアプリケーションを利用するには、[Kvitanco Invoice](https://invoice.kvitanco.biz/)への登録が必要です。
+実際に領収証を発行するには、[Kvitanco Invoice](https://invoice.kvitanco.biz/)への登録が必要です。
 
 - **サービス概要**: https://kvitanco.biz/services/kvitanco-invoice
 - **登録ページ**: https://invoice.kvitanco.biz/
@@ -46,17 +45,17 @@ VITE_TAX_MODE=inclusive   # inclusive | exclusive | none
 VITE_TAX_RATE=10
 ```
 
-GitHub Pages等で自動ビルドする場合は、同じキーをGitHub Secretsに登録し、Workflow内で `env` として渡すことでリポジトリに平文を残さずに済みます。
+Vite の `VITE_` 変数は配信する JavaScript から閲覧できます。実発行用の API キーを公開サイトで使う場合は、キーをサーバー側で管理し、ブラウザーからはそのサーバーを経由して発行をリクエストしてください。
 
 ## GitHub Pages へのデプロイ例
 
-`vite.config.ts` の `base: './'` により、リポジトリ配下（`https://<user>.github.io/<repo>/`）でも相対パスで動作します。GitHub Actionsでデモ環境を公開する場合は下記のようなWorkflowを作成してください。
+`vite.config.ts` の `base: './'` により、リポジトリ配下（`https://<user>.github.io/<repo>/`）でも相対パスで動作します。GitHub Pages の公開ビルドは `VITE_DEMO_MODE=true` で動作し、API キーは不要です。設定手順は [GitHub Pages デプロイ設定ガイド](.github/GITHUB_PAGES.md) を参照してください。
 
 ```yaml
 name: Deploy
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
 
 jobs:
   build:
@@ -69,11 +68,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_API_ENDPOINT: ${{ secrets.VITE_API_ENDPOINT }}
-          VITE_SHOP_ID: ${{ secrets.VITE_SHOP_ID }}
-          VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
-          VITE_TAX_MODE: ${{ secrets.VITE_TAX_MODE }}
-          VITE_TAX_RATE: ${{ secrets.VITE_TAX_RATE }}
+          VITE_DEMO_MODE: 'true'
+          VITE_TAX_RATE: '0'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
